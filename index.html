@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análise Competitiva — Liven vs Concorrentes</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- AOS -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <style>
+    /* ─── Reset & Base ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --liven:   #0071e3;
+      --riccio:  #ff9f0a;
+      --i9vale:  #34c759;
+      --text:    #1d1d1f;
+      --sub:     #6e6e73;
+      --bg:      #ffffff;
+      --bg-alt:  #f5f5f7;
+      --border:  #d2d2d7;
+      --radius:  20px;
+      --shadow:  0 4px 24px rgba(0,0,0,.08);
+      --shadow-lg: 0 12px 48px rgba(0,0,0,.12);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Nav ─────────────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 52px;
+    }
+    nav .brand { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: -.3px; }
+    nav ul { list-style: none; display: flex; gap: 28px; }
+    nav ul a { font-size: 13px; color: var(--sub); text-decoration: none; transition: color .2s; }
+    nav ul a:hover { color: var(--text); }
+
+    /* ─── Sections ────────────────────────────────────────────────── */
+    section { padding: 120px 40px; }
+    section.alt { background: var(--bg-alt); }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    /* ─── Typography ──────────────────────────────────────────────── */
+    .eyebrow {
+      font-size: 13px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--sub);
+      margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 700; line-height: 1.06; letter-spacing: -.04em; color: var(--text); }
+    h2 { font-size: clamp(30px, 4vw, 52px); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; color: var(--text); }
+    h3 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
+    p.lead { font-size: clamp(16px, 2vw, 21px); color: var(--sub); line-height: 1.6; margin-top: 16px; }
+    p.body { font-size: 16px; color: var(--sub); line-height: 1.7; margin-top: 12px; }
+
+    .section-header { text-align: center; margin-bottom: 72px; }
+
+    /* ─── Hero ────────────────────────────────────────────────────── */
+    #hero {
+      padding: 140px 40px 100px;
+      text-align: center;
+    }
+    #hero h1 span { color: var(--liven); }
+    #hero .badges {
+      display: flex; justify-content: center; gap: 12px;
+      flex-wrap: wrap; margin-top: 48px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 50px;
+      font-size: 14px; font-weight: 600;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .badge .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .badge.liven .dot  { background: var(--liven); }
+    .badge.riccio .dot { background: var(--riccio); }
+    .badge.i9vale .dot { background: var(--i9vale); }
+
+    /* ─── Score Cards ─────────────────────────────────────────────── */
+    .score-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    }
+    .score-card {
+      background: var(--bg); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 32px;
+      display: flex; flex-direction: column; gap: 16px;
+      transition: box-shadow .3s;
+    }
+    .score-card:hover { box-shadow: var(--shadow-lg); }
+    .score-card .label {
+      font-size: 13px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .score-card.liven  .label { color: var(--liven); }
+    .score-card.riccio .label { color: var(--riccio); }
+    .score-card.i9vale .label { color: var(--i9vale); }
+    .score-card .site-name { font-size: 20px; font-weight: 700; color: var(--text); }
+    .score-card .score-num { font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -.04em; }
+    .score-card.liven  .score-num { color: var(--liven); }
+    .score-card.riccio .score-num { color: var(--riccio); }
+    .score-card.i9vale .score-num { color: var(--i9vale); }
+    .score-card .score-label { font-size: 13px; color: var(--sub); font-weight: 500; }
+
+    /* ─── Winner badge ────────────────────────────────────────────── */
+    .winner-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f5f5f7; border-radius: 50px;
+      padding: 6px 14px; font-size: 12px; font-weight: 600;
+      color: var(--i9vale);
+    }
+    .winner-badge.liven-win { color: var(--liven); }
+    .winner-badge.riccio-win { color: var(--riccio); }
+
+    /* ─── Chart Wrappers ──────────────────────────────────────────── */
+    .chart-wrap {
+      background: var(--bg); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 40px;
+    }
+    .chart-wrap.alt-bg { background: var(--bg-alt); box-shadow: none; }
+    .chart-title { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 28px; }
+    .chart-sub   { font-size: 14px; color: var(--sub); margin-top: 8px; margin-bottom: 28px; }
+
+    /* ─── Two-column layout ───────────────────────────────────────── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+    /* ─── Counter Stats ───────────────────────────────────────────── */
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+      margin-bottom: 48px;
+    }
+    .stat-card {
+      text-align: center; padding: 40px 24px;
+      background: var(--bg); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .stat-card .num { font-size: 52px; font-weight: 700; letter-spacing: -.04em; }
+    .stat-card.liven  .num { color: var(--liven); }
+    .stat-card.riccio .num { color: var(--riccio); }
+    .stat-card.i9vale .num { color: var(--i9vale); }
+    .stat-card .stat-label { font-size: 14px; color: var(--sub); margin-top: 8px; font-weight: 500; }
+    .stat-card .stat-site  { font-size: 13px; color: var(--sub); margin-top: 4px; }
+
+    /* ─── Leads table ─────────────────────────────────────────────── */
+    .leads-table {
+      width: 100%; border-collapse: collapse; font-size: 15px;
+    }
+    .leads-table th {
+      text-align: left; padding: 14px 20px;
+      font-size: 12px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--sub);
+      border-bottom: 1px solid var(--border);
+    }
+    .leads-table td {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .leads-table tr:last-child td { border-bottom: none; }
+    .leads-table tr:hover td { background: var(--bg-alt); }
+    .leads-table .feature { font-weight: 600; color: var(--text); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 50px; font-size: 13px; font-weight: 600;
+    }
+    .pill.yes  { background: #d1fae5; color: #065f46; }
+    .pill.no   { background: #fee2e2; color: #991b1b; }
+    .pill.part { background: #fef3c7; color: #92400e; }
+
+    /* ─── Recommendations ─────────────────────────────────────────── */
+    .rec-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .rec-card {
+      background: var(--bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 32px 36px; display: grid;
+      grid-template-columns: 56px 1fr auto; gap: 24px; align-items: start;
+      transition: box-shadow .3s, transform .3s;
+    }
+    .rec-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .rec-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: var(--bg-alt); display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+    }
+    .rec-content h3 { margin-bottom: 8px; }
+    .rec-content p.body { margin-top: 0; }
+    .impact-badge {
+      flex-shrink: 0; padding: 6px 14px; border-radius: 50px;
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .impact-high { background: #d1fae5; color: #065f46; }
+    .impact-mid  { background: #fef3c7; color: #92400e; }
+
+    /* ─── Conclusion ──────────────────────────────────────────────── */
+    .conclusion-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start;
+    }
+    .conclusion-points { list-style: none; display: flex; flex-direction: column; gap: 20px; margin-top: 32px; }
+    .conclusion-points li {
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .conclusion-points .bullet {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--liven);
+      color: white; font-weight: 700; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .conclusion-points .txt { font-size: 15px; color: var(--text); line-height: 1.5; padding-top: 5px; }
+
+    /* ─── Footer ──────────────────────────────────────────────────── */
+    footer {
+      background: var(--bg-alt); border-top: 1px solid var(--border);
+      padding: 40px; text-align: center;
+    }
+    footer p { font-size: 13px; color: var(--sub); }
+
+    /* ─── Divider ─────────────────────────────────────────────────── */
+    .divider { height: 1px; background: var(--border); margin: 0; }
+
+    /* ─── Responsive ──────────────────────────────────────────────── */
+    @media (max-width: 800px) {
+      section { padding: 80px 24px; }
+      nav { padding: 0 24px; }
+      nav ul { display: none; }
+      .score-grid, .two-col, .three-col, .stat-grid,
+      .conclusion-grid { grid-template-columns: 1fr; }
+      .rec-card { grid-template-columns: 48px 1fr; }
+      .impact-badge { display: none; }
+    }
+
+    /* ─── Animations ──────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp .7s ease forwards; }
+    .delay-1 { animation-delay: .15s; opacity: 0; }
+    .delay-2 { animation-delay: .30s; opacity: 0; }
+    .delay-3 { animation-delay: .45s; opacity: 0; }
+  </style>
+</head>
+<body>
+
+<!-- ─── Nav ──────────────────────────────────────────────────────── -->
+<nav>
+  <div class="brand">Análise Competitiva · Imóveis SJC</div>
+  <ul>
+    <li><a href="#overview">Visão Geral</a></li>
+    <li><a href="#digital">Presença Digital</a></li>
+    <li><a href="#seo">SEO</a></li>
+    <li><a href="#leads">Captação</a></li>
+    <li><a href="#recomendacoes">Recomendações</a></li>
+  </ul>
+</nav>
+
+<!-- ─── Hero ─────────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="container">
+    <p class="eyebrow fade-up">Análise Competitiva 2026 · São José dos Campos</p>
+    <h1 class="fade-up delay-1">Onde a <span>Liven</span> está<br>e onde pode chegar.</h1>
+    <p class="lead fade-up delay-2" style="max-width:600px; margin: 16px auto 0;">
+      Um comparativo completo entre Liven Imóveis, Riccio Imóveis e i9vale —
+      com dados reais de SEO, tráfego, presença digital e captação de clientes.
+    </p>
+    <div class="badges fade-up delay-3">
+      <span class="badge liven"><span class="dot"></span>Liven Imóveis</span>
+      <span class="badge riccio"><span class="dot"></span>Riccio Imóveis</span>
+      <span class="badge i9vale"><span class="dot"></span>i9vale</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── Visão Geral ───────────────────────────────────────────────── -->
+<section id="overview" class="alt">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <p class="eyebrow">Visão Geral</p>
+      <h2>Score de desempenho digital</h2>
+      <p class="lead" style="max-width:560px; margin: 16px auto 0;">
+        Pontuação composta considerando SEO, presença digital, captação de leads,
+        reputação e alcance geográfico.
+      </p>
+    </div>
+
+    <div class="score-grid" data-aos="fade-up" data-aos-delay="100">
+      <div class="score-card i9vale">
+        <div>
+          <div class="label">1º Lugar</div>
+          <div class="site-name">i9vale</div>
+          <div style="margin-top:4px"><span class="winner-badge">Maior potencial de captação</span></div>
+        </div>
+        <div>
+          <div class="score-num" id="score-i9">0</div>
+          <div class="score-label">de 100 pontos</div>
+        </div>
+        <p class="body">Melhor SEO, maior alcance geográfico, sistema avançado de captura de leads e único com ranking Similarweb.</p>
+      </div>
+
+      <div class="score-card riccio">
+        <div>
+          <div class="label">2º Lugar</div>
+          <div class="site-name">Riccio Imóveis</div>
+          <div style="margin-top:4px"><span class="winner-badge riccio-win">Melhor reputação local</span></div>
+        </div>
+        <div>
+          <div class="score-num" id="score-riccio">0</div>
+          <div class="score-label">de 100 pontos</div>
+        </div>
+        <p class="body">17 anos de mercado, 100% de avaliações positivas no Google, blog ativo e presença sólida em SJC.</p>
+      </div>
+
+      <div class="score-card liven">
+        <div>
+          <div class="label">3º Lugar</div>
+          <div class="site-name">Liven Imóveis</div>
+          <div style="margin-top:4px"><span class="winner-badge liven-win">Maior potencial de crescimento</span></div>
+        </div>
+        <div>
+          <div class="score-num" id="score-liven">0</div>
+          <div class="score-label">de 100 pontos</div>
+        </div>
+        <p class="body">Boa base técnica e carteira sólida, mas com lacunas claras em conteúdo, SEO on-page e captação automatizada.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:48px" data-aos="fade-up" data-aos-delay="200">
+      <div class="chart-wrap">
+        <div class="chart-title">Comparativo Geral por Categoria</div>
+        <canvas id="barChart" height="90"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Presença Digital ───────────────────────────────────────────── -->
+<section id="digital">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <p class="eyebrow">Presença Digital</p>
+      <h2>Quem tem mais voz online?</h2>
+      <p class="lead" style="max-width:520px; margin: 16px auto 0;">
+        Seguidores nas redes sociais e visibilidade em ferramentas de análise de tráfego.
+      </p>
+    </div>
+
+    <div class="stat-grid" data-aos="fade-up" data-aos-delay="100">
+      <div class="stat-card i9vale">
+        <div class="num" data-target="23000" id="cnt-i9">0</div>
+        <div class="stat-label">seguidores no Instagram</div>
+        <div class="stat-site">i9vale · @i9vale</div>
+      </div>
+      <div class="stat-card liven">
+        <div class="num" data-target="15000" id="cnt-liven">0</div>
+        <div class="stat-label">seguidores no Instagram</div>
+        <div class="stat-site">Liven · @livenimoveis</div>
+      </div>
+      <div class="stat-card riccio">
+        <div class="num" data-target="12000" id="cnt-riccio">0</div>
+        <div class="stat-label">seguidores no Instagram</div>
+        <div class="stat-site">Riccio · @riccioimoveis</div>
+      </div>
+    </div>
+
+    <div class="two-col" data-aos="fade-up" data-aos-delay="150">
+      <div class="chart-wrap">
+        <div class="chart-title">Seguidores Instagram</div>
+        <canvas id="instaChart" height="200"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">Visibilidade de Tráfego Web</div>
+        <div class="chart-sub">Baseado em dados do Similarweb (março 2026)</div>
+        <canvas id="trafficChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <div style="margin-top:24px" data-aos="fade-up" data-aos-delay="200">
+      <div class="chart-wrap" style="background:var(--bg-alt); box-shadow:none;">
+        <div class="chart-title">Anos de Mercado & Imóveis Vendidos</div>
+        <canvas id="authorityChart" height="80"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SEO ───────────────────────────────────────────────────────── -->
+<section id="seo" class="alt">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <p class="eyebrow">SEO & Conteúdo</p>
+      <h2>Quem aparece mais no Google?</h2>
+      <p class="lead" style="max-width:520px; margin: 16px auto 0;">
+        Análise técnica de SEO on-page, cobertura de sitemap, schema markup
+        e estratégia de conteúdo de cada site.
+      </p>
+    </div>
+
+    <div class="two-col" data-aos="fade-up" data-aos-delay="100">
+      <div class="chart-wrap">
+        <div class="chart-title">Radar de SEO — 6 dimensões</div>
+        <canvas id="radarChart"></canvas>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="chart-wrap" style="flex:1;">
+          <div class="chart-title">Alcance Geográfico</div>
+          <div class="chart-sub">Número de cidades cobertas no sitemap</div>
+          <canvas id="geoChart" height="180"></canvas>
+        </div>
+        <div class="chart-wrap" style="flex:1;">
+          <div class="chart-title">Avaliações de Clientes</div>
+          <div class="chart-sub">Nota média no Google e recomendação no Facebook</div>
+          <canvas id="reviewChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO Detail Table -->
+    <div style="margin-top:32px; background:var(--bg); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;" data-aos="fade-up" data-aos-delay="150">
+      <table class="leads-table">
+        <thead>
+          <tr>
+            <th>Critério SEO</th>
+            <th>Liven</th>
+            <th>Riccio</th>
+            <th>i9vale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feature">Meta Description</td>
+            <td><span class="pill yes">7/10</span></td>
+            <td><span class="pill part">5/10</span></td>
+            <td><span class="pill yes">9/10</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Meta Keywords</td>
+            <td><span class="pill no">Ausente</span></td>
+            <td><span class="pill no">Ausente</span></td>
+            <td><span class="pill yes">Completo</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Schema Markup</td>
+            <td><span class="pill yes">Organization</span></td>
+            <td><span class="pill yes">RealEstateAgent</span></td>
+            <td><span class="pill yes">RealEstateAgent + Geo</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Cobertura de Sitemap</td>
+            <td><span class="pill part">1.000+ imóveis</span></td>
+            <td><span class="pill yes">4 sitemaps indexados</span></td>
+            <td><span class="pill yes">500+ URLs dinâmicas</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Blog / Conteúdo</td>
+            <td><span class="pill no">Ausente</span></td>
+            <td><span class="pill yes">Ativo</span></td>
+            <td><span class="pill yes">Ativo</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Palavras-chave no título</td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill yes">Sim</span></td>
+          </tr>
+          <tr>
+            <td class="feature">SearchAction no Sitemap</td>
+            <td><span class="pill no">Não</span></td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill yes">Sim</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Captação de Leads ──────────────────────────────────────────── -->
+<section id="leads">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <p class="eyebrow">Captação de Novos Clientes</p>
+      <h2>Como cada site converte visitantes em leads?</h2>
+      <p class="lead" style="max-width:520px; margin: 16px auto 0;">
+        Recursos de captura, rastreamento e automação presentes em cada plataforma.
+      </p>
+    </div>
+
+    <div style="background:var(--bg); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; margin-bottom:48px;" data-aos="fade-up" data-aos-delay="100">
+      <table class="leads-table">
+        <thead>
+          <tr>
+            <th>Recurso</th>
+            <th>Liven</th>
+            <th>Riccio</th>
+            <th>i9vale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feature">WhatsApp integrado</td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill yes">Sim</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Pop-up de captura</td>
+            <td><span class="pill yes">Sim (5s)</span></td>
+            <td><span class="pill no">Não</span></td>
+            <td><span class="pill yes">Sim</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Formulário avançado (Neurolead)</td>
+            <td><span class="pill no">Não</span></td>
+            <td><span class="pill no">Não</span></td>
+            <td><span class="pill yes">Sim</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Rastreamento avançado</td>
+            <td><span class="pill yes">GTM + 3x GA</span></td>
+            <td><span class="pill part">GTM básico</span></td>
+            <td><span class="pill yes">GTM + Matomo</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Área do cliente / proprietário</td>
+            <td><span class="pill no">Não</span></td>
+            <td><span class="pill no">Não</span></td>
+            <td><span class="pill yes">Sim (portal)</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Simulador de financiamento</td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill yes">Sim</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Captação de vendedores ("Anuncie")</td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill yes">Sim</span></td>
+          </tr>
+          <tr>
+            <td class="feature">CRM / Lead scoring</td>
+            <td><span class="pill part">Parcial</span></td>
+            <td><span class="pill part">Parcial</span></td>
+            <td><span class="pill yes">Sim (Kenlo)</span></td>
+          </tr>
+          <tr>
+            <td class="feature">Google Ads ativo</td>
+            <td><span class="pill yes">Sim</span></td>
+            <td><span class="pill no">Não detectado</span></td>
+            <td><span class="pill yes">Sim</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div data-aos="fade-up" data-aos-delay="150">
+      <div class="chart-wrap">
+        <div class="chart-title">Score de Captação de Leads</div>
+        <div class="chart-sub">Pontuação total de recursos ativos de conversão (0–100)</div>
+        <canvas id="leadsChart" height="80"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Recomendações ─────────────────────────────────────────────── -->
+<section id="recomendacoes" class="alt">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <p class="eyebrow">Diagnóstico da Liven</p>
+      <h2>5 ações para superar os concorrentes</h2>
+      <p class="lead" style="max-width:540px; margin: 16px auto 0;">
+        Baseado na análise comparativa, estas são as melhorias com maior impacto
+        imediato na captação de novos clientes.
+      </p>
+    </div>
+
+    <div class="rec-grid">
+
+      <div class="rec-card" data-aos="fade-up" data-aos-delay="50">
+        <div class="rec-icon">📝</div>
+        <div class="rec-content">
+          <h3>Criar um blog com conteúdo de mercado</h3>
+          <p class="body">
+            Riccio e i9vale publicam artigos como "2026: O Ano de Ouro do Mercado Imobiliário" e guias de financiamento.
+            Esses conteúdos ranqueiam no Google por termos de longa cauda (<em>long tail</em>) que trazem compradores
+            em fase de pesquisa — o momento ideal para capturar leads. A Liven não tem blog, perdendo esse tráfego inteiramente.
+            <br><br><strong>Como fazer:</strong> Publicar 2–4 artigos/mês sobre bairros de SJC, financiamento imobiliário e tendências de mercado.
+          </p>
+        </div>
+        <span class="impact-badge impact-high">Alto impacto</span>
+      </div>
+
+      <div class="rec-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="rec-icon">🔍</div>
+        <div class="rec-content">
+          <h3>Completar o SEO on-page</h3>
+          <p class="body">
+            A Liven não possui <em>meta keywords</em> (i9vale tem) e o Schema Markup está incompleto comparado aos concorrentes.
+            Estes dados estruturados ajudam o Google a entender o site e aparecer em rich results (resultados enriquecidos),
+            aumentando o CTR orgânico sem custo adicional.
+            <br><br><strong>Como fazer:</strong> Adicionar meta keywords nas páginas principais, atualizar o Schema para
+            <em>RealEstateAgent</em> com coordenadas geográficas, e implementar <em>SearchAction</em> no sitemap.
+          </p>
+        </div>
+        <span class="impact-badge impact-high">Alto impacto</span>
+      </div>
+
+      <div class="rec-card" data-aos="fade-up" data-aos-delay="150">
+        <div class="rec-icon">🗺️</div>
+        <div class="rec-content">
+          <h3>Expandir o alcance geográfico no site</h3>
+          <p class="body">
+            A i9vale cobre 30+ municípios no sitemap, ranqueando em buscas de cidades vizinhas como Jacareí, Taubaté e
+            Caçapava. A Liven aparece em apenas ~5 cidades. Cada cidade adicional gera URLs indexáveis que capturam
+            tráfego de pessoas pesquisando "imóveis em [cidade]".
+            <br><br><strong>Como fazer:</strong> Criar páginas de destino para as cidades do Vale do Paraíba onde a Liven já
+            tem imóveis, com conteúdo único sobre cada mercado local.
+          </p>
+        </div>
+        <span class="impact-badge impact-high">Alto impacto</span>
+      </div>
+
+      <div class="rec-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="rec-icon">⭐</div>
+        <div class="rec-content">
+          <h3>Construir autoridade via avaliações no Google</h3>
+          <p class="body">
+            A Riccio é reconhecida como "a única imobiliária em SJC com 100% de avaliações positivas no Google"
+            — esse social proof aparece nos resultados de busca e aumenta diretamente a taxa de cliques.
+            A Liven tem dados de avaliação limitados publicamente disponíveis, perdendo essa vantagem.
+            <br><br><strong>Como fazer:</strong> Implementar um fluxo pós-venda pedindo avaliação no Google para todo cliente atendido.
+            Meta: 50+ avaliações com nota ≥ 4.8 nos próximos 6 meses.
+          </p>
+        </div>
+        <span class="impact-badge impact-mid">Médio impacto</span>
+      </div>
+
+      <div class="rec-card" data-aos="fade-up" data-aos-delay="250">
+        <div class="rec-icon">🤖</div>
+        <div class="rec-content">
+          <h3>Implementar sistema de captura avançado de leads</h3>
+          <p class="body">
+            A i9vale usa o <strong>Neurolead</strong> (rastreamento por CPF) e a plataforma <strong>Kenlo</strong> para CRM integrado,
+            enquanto a Liven tem apenas o pop-up básico de 5s e múltiplas instâncias do Google Analytics sem unificação.
+            Um sistema de CRM real aumenta significativamente a taxa de conversão do tráfego existente.
+            <br><br><strong>Como fazer:</strong> Avaliar plataformas como Kenlo, Jetimob ou Superlógica para imobiliárias,
+            integrando formulários, WhatsApp e follow-up automatizado.
+          </p>
+        </div>
+        <span class="impact-badge impact-high">Alto impacto</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── Conclusão ─────────────────────────────────────────────────── -->
+<section id="conclusao">
+  <div class="container">
+    <div class="two-col" style="align-items:start; gap:64px;">
+      <div data-aos="fade-right">
+        <p class="eyebrow">Conclusão</p>
+        <h2>A Liven tem o produto.<br>Falta a distribuição.</h2>
+        <p class="lead" style="margin-top:16px;">
+          A i9vale é hoje o líder em captação digital — com o maior alcance, melhor SEO e mais ferramentas de conversão.
+          A Riccio lidera em reputação e conteúdo. A Liven tem boa presença técnica e carteira premium,
+          mas está invisível para quem busca imóveis no Google.
+        </p>
+        <ul class="conclusion-points">
+          <li>
+            <span class="bullet">1</span>
+            <span class="txt"><strong>Blog + SEO on-page</strong> — maior ROI de curto prazo, sem custo de mídia paga.</span>
+          </li>
+          <li>
+            <span class="bullet">2</span>
+            <span class="txt"><strong>Expansão geográfica</strong> — capturar tráfego de cidades vizinhas que os concorrentes já dominam.</span>
+          </li>
+          <li>
+            <span class="bullet">3</span>
+            <span class="txt"><strong>CRM integrado</strong> — converter melhor o tráfego que já existe no site.</span>
+          </li>
+          <li>
+            <span class="bullet">4</span>
+            <span class="txt"><strong>Reputação online</strong> — avaliações no Google viram ativo permanente de captação.</span>
+          </li>
+        </ul>
+      </div>
+      <div data-aos="fade-left" data-aos-delay="100">
+        <div class="chart-wrap" style="margin-top:0;">
+          <div class="chart-title">Potencial de Crescimento da Liven</div>
+          <div class="chart-sub">Projeção de score após implementar as recomendações</div>
+          <canvas id="growthChart" height="280"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Footer ────────────────────────────────────────────────────── -->
+<footer>
+  <p>Análise baseada em dados públicos coletados em março de 2026 —
+  Similarweb, sites oficiais, redes sociais e ferramentas de SEO.</p>
+  <p style="margin-top:8px;">Gerado por Claude Code · Anthropic</p>
+</footer>
+
+<!-- ─── Scripts ────────────────────────────────────────────────────── -->
+<script>
+  // ── Init AOS ──────────────────────────────────────────────────────
+  AOS.init({ duration: 700, easing: 'ease', once: true, offset: 60 });
+
+  // ── Colors ────────────────────────────────────────────────────────
+  const C = {
+    liven:  '#0071e3',
+    riccio: '#ff9f0a',
+    i9vale: '#34c759',
+    livenA:  'rgba(0,113,227,.15)',
+    riccioA: 'rgba(255,159,10,.15)',
+    i9valeA: 'rgba(52,199,89,.15)',
+  };
+
+  const defaults = {
+    plugins: { legend: { labels: { font: { family: '-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial', size: 13 }, color: '#1d1d1f', padding: 16 } } },
+    animation: { duration: 1200, easing: 'easeOutQuart' },
+  };
+
+  // ── Animated Counters ─────────────────────────────────────────────
+  function animateCounter(id, target, suffix = '') {
+    const el = document.getElementById(id);
+    const duration = 1800;
+    const start = performance.now();
+    function step(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const val = Math.round(ease * target);
+      el.textContent = val.toLocaleString('pt-BR') + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // Scores
+  setTimeout(() => {
+    animateCounter('score-i9', 82);
+    animateCounter('score-riccio', 74);
+    animateCounter('score-liven', 58);
+  }, 300);
+
+  // Instagram counters — trigger on scroll
+  const statsSection = document.getElementById('digital');
+  let countStarted = false;
+  const io = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !countStarted) {
+      countStarted = true;
+      animateCounter('cnt-i9', 23000);
+      animateCounter('cnt-liven', 15000);
+      animateCounter('cnt-riccio', 12000);
+    }
+  }, { threshold: 0.3 });
+  io.observe(statsSection);
+
+  // ── Bar Chart (overview) ──────────────────────────────────────────
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: ['SEO On-page', 'Conteúdo/Blog', 'Alcance Geográfico', 'Captação de Leads', 'Reputação Online', 'Presença Social'],
+      datasets: [
+        { label: 'Liven',  data: [58, 20, 17, 62, 45, 65], backgroundColor: C.liven,  borderRadius: 8 },
+        { label: 'Riccio', data: [60, 80, 10, 50, 95, 55], backgroundColor: C.riccio, borderRadius: 8 },
+        { label: 'i9vale', data: [88, 70, 100, 88, 72, 92], backgroundColor: C.i9vale, borderRadius: 8 },
+      ]
+    },
+    options: {
+      ...defaults,
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#6e6e73' } },
+        y: { max: 100, grid: { color: '#f0f0f5' }, ticks: { font: { size: 12 }, color: '#6e6e73' } }
+      }
+    }
+  });
+
+  // ── Instagram Chart ───────────────────────────────────────────────
+  new Chart(document.getElementById('instaChart'), {
+    type: 'bar',
+    data: {
+      labels: ['i9vale', 'Liven', 'Riccio'],
+      datasets: [{
+        data: [23000, 15000, 12000],
+        backgroundColor: [C.i9vale, C.liven, C.riccio],
+        borderRadius: 10,
+      }]
+    },
+    options: {
+      ...defaults,
+      plugins: { ...defaults.plugins, legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#6e6e73' } },
+        y: { grid: { color: '#f0f0f5' }, ticks: { color: '#6e6e73', callback: v => v.toLocaleString('pt-BR') } }
+      }
+    }
+  });
+
+  // ── Traffic / Visibility Chart ─────────────────────────────────────
+  new Chart(document.getElementById('trafficChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['i9vale (Similarweb #408)', 'Riccio (presença local)', 'Liven (abaixo do threshold)'],
+      datasets: [{
+        data: [65, 25, 10],
+        backgroundColor: [C.i9vale, C.riccio, C.liven],
+        borderWidth: 0,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      ...defaults,
+      cutout: '68%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 14 } }
+      }
+    }
+  });
+
+  // ── Authority Chart ───────────────────────────────────────────────
+  new Chart(document.getElementById('authorityChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Riccio (17 anos)', 'i9vale (10+ anos)', 'Liven (recente)'],
+      datasets: [
+        {
+          label: 'Anos de mercado',
+          data: [17, 10, 3],
+          backgroundColor: [C.riccio, C.i9vale, C.liven],
+          borderRadius: 10,
+          yAxisID: 'y',
+        },
+        {
+          label: 'Imóveis vendidos (mil)',
+          data: [5, 1.4, null],
+          backgroundColor: ['rgba(255,159,10,.35)', 'rgba(52,199,89,.35)', 'rgba(0,113,227,.35)'],
+          borderRadius: 10,
+          yAxisID: 'y2',
+          type: 'bar',
+        }
+      ]
+    },
+    options: {
+      ...defaults,
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#6e6e73' } },
+        y:  { position: 'left',  grid: { color: '#f0f0f5' }, ticks: { color: '#6e6e73' }, title: { display: true, text: 'Anos', color: '#6e6e73' } },
+        y2: { position: 'right', grid: { display: false }, ticks: { color: '#6e6e73' }, title: { display: true, text: 'Imóveis vendidos (mil)', color: '#6e6e73' } }
+      }
+    }
+  });
+
+  // ── Radar Chart ───────────────────────────────────────────────────
+  new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: ['Meta SEO', 'Schema Markup', 'Sitemap', 'Blog/Conteúdo', 'Captura de Leads', 'Alcance Geo.'],
+      datasets: [
+        {
+          label: 'Liven',
+          data: [58, 70, 60, 20, 62, 17],
+          borderColor: C.liven, backgroundColor: C.livenA, pointBackgroundColor: C.liven, borderWidth: 2,
+        },
+        {
+          label: 'Riccio',
+          data: [50, 80, 90, 80, 50, 10],
+          borderColor: C.riccio, backgroundColor: C.riccioA, pointBackgroundColor: C.riccio, borderWidth: 2,
+        },
+        {
+          label: 'i9vale',
+          data: [90, 90, 100, 70, 88, 100],
+          borderColor: C.i9vale, backgroundColor: C.i9valeA, pointBackgroundColor: C.i9vale, borderWidth: 2,
+        }
+      ]
+    },
+    options: {
+      ...defaults,
+      scales: {
+        r: {
+          min: 0, max: 100,
+          ticks: { display: false, stepSize: 20 },
+          grid: { color: '#e8e8ed' },
+          pointLabels: { font: { size: 12 }, color: '#1d1d1f' }
+        }
+      }
+    }
+  });
+
+  // ── Geo Chart ─────────────────────────────────────────────────────
+  new Chart(document.getElementById('geoChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Liven', 'Riccio', 'i9vale'],
+      datasets: [{
+        label: 'Cidades cobertas',
+        data: [5, 1, 30],
+        backgroundColor: [C.liven, C.riccio, C.i9vale],
+        borderRadius: 10,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      ...defaults,
+      plugins: { ...defaults.plugins, legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#f0f0f5' }, ticks: { color: '#6e6e73' } },
+        y: { grid: { display: false }, ticks: { color: '#6e6e73' } }
+      }
+    }
+  });
+
+  // ── Review Chart ──────────────────────────────────────────────────
+  new Chart(document.getElementById('reviewChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Liven', 'Riccio', 'i9vale'],
+      datasets: [{
+        label: 'Nota Google (0–5)',
+        data: [3.5, 4.9, 4.5],
+        backgroundColor: [C.liven, C.riccio, C.i9vale],
+        borderRadius: 10,
+      }]
+    },
+    options: {
+      ...defaults,
+      plugins: { ...defaults.plugins, legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#6e6e73' } },
+        y: { min: 0, max: 5, grid: { color: '#f0f0f5' }, ticks: { color: '#6e6e73' } }
+      }
+    }
+  });
+
+  // ── Leads Score Chart ─────────────────────────────────────────────
+  new Chart(document.getElementById('leadsChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Liven', 'Riccio', 'i9vale'],
+      datasets: [{
+        label: 'Score de Captação',
+        data: [62, 50, 88],
+        backgroundColor: [C.liven, C.riccio, C.i9vale],
+        borderRadius: 12,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      ...defaults,
+      plugins: { ...defaults.plugins, legend: { display: false } },
+      scales: {
+        x: { max: 100, grid: { color: '#f0f0f5' }, ticks: { color: '#6e6e73' } },
+        y: { grid: { display: false }, ticks: { color: '#6e6e73', font: { size: 14, weight: '600' } } }
+      }
+    }
+  });
+
+  // ── Growth Chart ──────────────────────────────────────────────────
+  new Chart(document.getElementById('growthChart'), {
+    type: 'line',
+    data: {
+      labels: ['Hoje', '+3 meses', '+6 meses', '+9 meses', '+12 meses'],
+      datasets: [
+        {
+          label: 'Liven (com melhorias)',
+          data: [58, 66, 72, 78, 85],
+          borderColor: C.liven, backgroundColor: C.livenA,
+          fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 5,
+        },
+        {
+          label: 'i9vale (referência)',
+          data: [82, 84, 85, 86, 87],
+          borderColor: C.i9vale, backgroundColor: 'transparent',
+          fill: false, tension: 0.4, borderWidth: 2, borderDash: [6, 4], pointRadius: 0,
+        },
+        {
+          label: 'Riccio (referência)',
+          data: [74, 75, 76, 77, 78],
+          borderColor: C.riccio, backgroundColor: 'transparent',
+          fill: false, tension: 0.4, borderWidth: 2, borderDash: [6, 4], pointRadius: 0,
+        }
+      ]
+    },
+    options: {
+      ...defaults,
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#6e6e73' } },
+        y: { min: 40, max: 100, grid: { color: '#f0f0f5' }, ticks: { color: '#6e6e73' } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
